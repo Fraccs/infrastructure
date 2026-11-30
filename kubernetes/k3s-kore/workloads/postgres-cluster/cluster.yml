@@ -9,6 +9,12 @@ spec:
   storage:
     size: 18Gi
     storageClass: longhorn-crypto-global-single-replica
+  probes:
+    liveness:
+      isolationCheck:
+        enabled: true
+        requestTimeout: 3000
+        connectionTimeout: 3000
   postgresql:
     synchronous:
       method: any
