@@ -14,12 +14,6 @@ spec:
     enablePodAntiAffinity: true
     topologyKey: kubernetes.io/hostname
     podAntiAffinityType: required
-  probes:
-    liveness:
-      isolationCheck:
-        enabled: true
-        requestTimeout: 3000
-        connectionTimeout: 3000
   postgresql:
     synchronous:
       method: any

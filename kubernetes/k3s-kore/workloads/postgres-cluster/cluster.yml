@@ -4,8 +4,6 @@ kind: Cluster
 metadata:
   name: postgres-cluster
   namespace: postgres-cluster
-  annotations:
-    cnpg.io/reconcilePodSpec: disabled
 spec:
   instances: 3
   storage:
@@ -15,12 +13,6 @@ spec:
     enablePodAntiAffinity: true
     topologyKey: kubernetes.io/hostname
     podAntiAffinityType: required
-  probes:
-    liveness:
-      isolationCheck:
-        enabled: true
-        requestTimeout: 3000
-        connectionTimeout: 3000
   postgresql:
     synchronous:
       method: any
