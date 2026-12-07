@@ -91,6 +91,11 @@ views:
             header:
               - min-width: 0
               - text-align: left
+            guest_wifi:
+              - position: absolute
+              - left: max(16px, env(safe-area-inset-left, 0px))
+              - bottom: max(12px, env(safe-area-inset-bottom, 0px))
+              - z-index: 1
             temperature:
               # Center the full reading on the same axis as the labels.
               - position: absolute
@@ -188,6 +193,9 @@ views:
             .gas-flame { animation: none; transform: translateX(-50%); opacity: .9; }
           }
         custom_fields:
+          guest_wifi:
+            card:
+              type: custom:orbit-guest-wifi
           # Keep flame markup constant across sensor updates so animations do
           # not restart. CSS state changes fade the same layer in/out.
           burner: |

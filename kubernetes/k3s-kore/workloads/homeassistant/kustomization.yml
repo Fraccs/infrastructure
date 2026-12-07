@@ -8,6 +8,7 @@ resources:
   - service.yml
   - stateful-set.yml
   - sealed-secret-location-aliases.yml
+  - sealed-secret-guest-wifi.yml
 configMapGenerator:
   - name: homeassistant-configuration
     namespace: homeassistant
@@ -40,3 +41,10 @@ configMapGenerator:
       - heating.yml=config/dashboards/heating.yml
       - map.yml=config/dashboards/map.yml
       - overview.yml=config/dashboards/overview.yml
+  - name: homeassistant-orbit-guest-wifi
+    namespace: homeassistant
+    files:
+      - config/orbit_guest_wifi/__init__.py
+      - config/orbit_guest_wifi/manifest.json
+      - config/orbit_guest_wifi/card.js
+      - config/orbit_guest_wifi/wifi-logo.svg

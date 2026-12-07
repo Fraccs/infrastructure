@@ -1,0 +1,6 @@
+{
+  "domain": "orbit_guest_wifi",
+  "name": "Orbit Guest Wi-Fi",
+  "dependencies": ["http"],
+  "version": "1.0.0"
+}

@@ -91,7 +91,24 @@ spec:
             - name: helpers
               mountPath: /config/git-helpers
               readOnly: true
+            - name: orbit-guest-wifi
+              mountPath: /config/custom_components/orbit_guest_wifi
+              readOnly: true
+            - name: guest-wifi-qr
+              mountPath: /run/secrets/homeassistant/guest-wifi
+              readOnly: true
       volumes:
+        - name: orbit-guest-wifi
+          configMap:
+            name: homeassistant-orbit-guest-wifi
+        - name: guest-wifi-qr
+          secret:
+            secretName: homeassistant-guest-wifi
+            optional: true
+            defaultMode: 0400
+            items:
+              - key: qr.png
+                path: qr.png
         - name: location-aliases
           secret:
             secretName: homeassistant-location-aliases

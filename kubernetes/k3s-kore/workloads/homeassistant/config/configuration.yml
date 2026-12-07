@@ -11,6 +11,9 @@ frontend:
   # Install kiosk-mode through HACS; register its module for YAML dashboards.
   extra_module_url:
     - /hacsfiles/kiosk-mode/kiosk-mode.js
+    - /orbit-guest-wifi/card.js
+
+orbit_guest_wifi:
 
 automation: !include git-automations/index.yml
 # Conventional runtime filenames; ConfigMap source files use .yml in Git.
