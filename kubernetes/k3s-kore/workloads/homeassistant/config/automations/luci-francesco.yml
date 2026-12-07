@@ -130,6 +130,19 @@ actions:
           - variables:
               sveglia: "{{ evento == 'sveglia' }}"
               solo_accento_notturno: "{{ not sveglia and notte }}"
+          # A stale home reading alone does not start the wake routine.
+          # Both qualifying PIR activations must be within the last four hours.
+          - condition: template
+            value_template: >-
+              {% if not sveglia %}
+                true
+              {% else %}
+                {% set entity = 'sensor.camera_francesco_ultimo_movimento_sveglia' %}
+                {% set last = as_timestamp(states(entity), 0) %}
+                {% set previous = state_attr(entity, 'movimento_precedente') | float(0) %}
+                {{ previous > 0 and previous < last <= as_timestamp(now())
+                   and as_timestamp(now()) - previous <= 14400 }}
+              {% endif %}
           # A delayed phone update can follow room motion. Only count a
           # recent PIR activation that is still active when the phone arrives.
           - condition: template

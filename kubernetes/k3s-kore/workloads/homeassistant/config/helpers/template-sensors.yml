@@ -45,3 +45,24 @@
            and not s.attributes.get('restored', false)
            and 20 <= s.state | float < 22
            and 0 <= (now() - s.last_reported).total_seconds() < 300 }}
+
+# Keep two distinct PIR activations for the bedroom alarm. Rapid repeats
+# and recovery from unavailable do not count as separate evidence.
+- triggers:
+    - trigger: state
+      entity_id: binary_sensor.alarm_panel_camera_francesco
+      from: 'off'
+      to: 'on'
+  conditions:
+    - condition: template
+      value_template: >-
+        {% set last = as_timestamp(states('sensor.camera_francesco_ultimo_movimento_sveglia'), 0) %}
+        {{ as_timestamp(trigger.to_state.last_changed) - last >= 300 }}
+  sensor:
+    - name: Ultimo movimento per sveglia Francesco
+      default_entity_id: sensor.camera_francesco_ultimo_movimento_sveglia
+      unique_id: camera_francesco_ultimo_movimento_sveglia
+      device_class: timestamp
+      state: "{{ trigger.to_state.last_changed.isoformat() }}"
+      attributes:
+        movimento_precedente: "{{ as_timestamp(this.state, none) }}"
