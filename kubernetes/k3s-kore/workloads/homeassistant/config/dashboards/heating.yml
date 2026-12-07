@@ -10,7 +10,6 @@ button_card_templates:
           const italian = language.toLowerCase().split('-')[0] === 'it';
           return {
             locale: italian ? 'it-IT' : 'en-GB',
-            title: italian ? 'CASA / RISCALDAMENTO' : 'HOME / HEATING',
             browse: italian ? 'Apri Home Assistant' : 'Browse Home Assistant',
             temperature: italian ? 'TEMPERATURA INTERNA' : 'INDOOR TEMPERATURE',
             heating: italian ? 'RISCALDAMENTO ATTIVO' : 'HEATING ACTIVE',
@@ -94,7 +93,8 @@ views:
             guest_wifi:
               - position: absolute
               - left: max(16px, env(safe-area-inset-left, 0px))
-              - bottom: max(12px, env(safe-area-inset-bottom, 0px))
+              - top: max(16px, env(safe-area-inset-top, 0px))
+              - overflow: visible
               - z-index: 1
             temperature:
               # Center the full reading on the same axis as the labels.
@@ -116,10 +116,9 @@ views:
             #card { height: calc(100dvh - var(--kiosk-header-height, var(--header-height, 56px)) - var(--safe-area-inset-top, 0px)); }
           }
           .heating-header {
-            display: flex; align-items: center; justify-content: space-between;
+            display: flex; align-items: center; justify-content: flex-end;
             gap: 12px; flex-wrap: wrap; white-space: normal;
           }
-          .heating-title { font-size: clamp(12px, 1.5vw, 18px); letter-spacing: .1em; font-weight: 650; }
           .heating-exit {
             display: inline-flex; align-items: center; justify-content: center;
             min-height: 48px; padding: 0 16px; box-sizing: border-box;
@@ -216,7 +215,6 @@ views:
             [[[
               const t = variables.i18n;
               return `<header class="heating-header">
-                <span class="heating-title">${t.title}</span>
                 <a class="heating-exit" href="/overview-dashboard/default_view?disable_km"
                    onclick="event.stopPropagation()" ontouchend="event.stopPropagation()"
                    onkeydown="event.stopPropagation()">${t.browse}</a>

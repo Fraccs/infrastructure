@@ -37,9 +37,12 @@ class OrbitGuestWifi extends HTMLElement {
         button:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); outline-offset: 3px; }
         #open {
           box-sizing: border-box; width: 120px; height: 72px; padding: 0;
-          border-radius: 18px; background: #f7f7f7;
+          border: 0; border-radius: 18px; background: transparent;
         }
-        #open img { display: block; width: 81px; height: auto; margin-inline: auto; }
+        #open img {
+          display: block; width: 100%; height: 100%; object-fit: contain;
+          filter: drop-shadow(0 0 4px rgb(255 255 255 / 45%));
+        }
         dialog {
           box-sizing: border-box; width: min(440px, calc(100vw - 32px));
           max-height: calc(100% - 24px); padding: 20px; border-radius: 16px;
@@ -53,7 +56,7 @@ class OrbitGuestWifi extends HTMLElement {
         dialog img { width: min(100%, 340px, 55vh); height: auto; margin: 0 auto 12px; image-rendering: pixelated; }
       </style>
       <button id="open" type="button" aria-haspopup="dialog" hidden>
-        <img src="/orbit-guest-wifi/wifi-logo.svg" width="81" height="48" alt="">
+        <img src="/orbit-guest-wifi/wifi-logo.svg" width="120" height="72" alt="">
       </button>
       <dialog aria-labelledby="wifi-title">
         <h2 id="wifi-title"></h2>
