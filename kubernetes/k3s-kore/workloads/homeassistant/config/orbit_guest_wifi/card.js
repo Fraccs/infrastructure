@@ -1,3 +1,5 @@
+const popupTimeoutMs = 60_000;
+
 const translations = {
   en: {
     title: "Guest Wi-Fi",
@@ -34,10 +36,10 @@ class OrbitGuestWifi extends HTMLElement {
         }
         button:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); outline-offset: 3px; }
         #open {
-          box-sizing: border-box; width: 240px; height: 144px; padding: 0;
-          border-radius: 36px; background: #f7f7f7;
+          box-sizing: border-box; width: 120px; height: 72px; padding: 0;
+          border-radius: 18px; background: #f7f7f7;
         }
-        #open img { display: block; width: 162px; height: auto; margin-inline: auto; }
+        #open img { display: block; width: 81px; height: auto; margin-inline: auto; }
         dialog {
           box-sizing: border-box; width: min(440px, calc(100vw - 32px));
           max-height: calc(100% - 24px); padding: 20px; border-radius: 16px;
@@ -51,7 +53,7 @@ class OrbitGuestWifi extends HTMLElement {
         dialog img { width: min(100%, 340px, 55vh); height: auto; margin: 0 auto 12px; image-rendering: pixelated; }
       </style>
       <button id="open" type="button" aria-haspopup="dialog" hidden>
-        <img src="/orbit-guest-wifi/wifi-logo.svg" width="162" height="96" alt="">
+        <img src="/orbit-guest-wifi/wifi-logo.svg" width="81" height="48" alt="">
       </button>
       <dialog aria-labelledby="wifi-title">
         <h2 id="wifi-title"></h2>
@@ -77,7 +79,9 @@ class OrbitGuestWifi extends HTMLElement {
       }
     });
     this.dialog.addEventListener("close", () => {
-      if (!this.dialog.open) this.clearImage();
+      if (this.dialog.open) return;
+      window.clearTimeout(this.closeTimer);
+      this.clearImage();
     });
     this.image.addEventListener("error", () => {
       if (this.imageUrl) {
@@ -113,6 +117,8 @@ class OrbitGuestWifi extends HTMLElement {
     if (this.openButton.hidden || this.dialog.open) return;
     this.clearImage();
     this.dialog.showModal();
+    window.clearTimeout(this.closeTimer);
+    this.closeTimer = window.setTimeout(() => this.dialog.close(), popupTimeoutMs);
     this.showStatus(this.text.loading);
     const request = new AbortController();
     this.request = request;
@@ -154,6 +160,7 @@ class OrbitGuestWifi extends HTMLElement {
   }
 
   disconnectedCallback() {
+    window.clearTimeout(this.closeTimer);
     this.dialog.close();
     this.clearImage();
   }
