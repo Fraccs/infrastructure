@@ -14,8 +14,11 @@ views:
         forecast_slots: 7
       - type: entities
         entities:
-          - light.tp_l900_01
-          - switch.tp_p110_01
+          - input_select.camera_francesco_modalita
+          - entity: light.tp_l900_01
+            name: LED d'accento
+          - entity: switch.tp_p110_01
+            name: Luce principale
           - sensor.shelly_pmm_01_energy
           - sensor.shelly_pmm_01_power
           - sensor.tp_p110_01_current

@@ -31,9 +31,7 @@ configMapGenerator:
       - riscaldamento.yml=config/automations/riscaldamento.yml
       - luce-ingresso-movimento.yml=config/automations/luce-ingresso-movimento.yml
       - luce-ingresso-spegnimento.yml=config/automations/luce-ingresso-spegnimento.yml
-      - sveglia-luci-camera.yml=config/automations/sveglia-luci-camera.yml
-      - luci-francesco-movimento.yml=config/automations/luci-francesco-movimento.yml
-      - luci-francesco-spegnimento.yml=config/automations/luci-francesco-spegnimento.yml
+      - luci-francesco.yml=config/automations/luci-francesco.yml
   - name: homeassistant-dashboards
     namespace: homeassistant
     files:

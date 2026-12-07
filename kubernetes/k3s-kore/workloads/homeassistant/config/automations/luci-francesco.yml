@@ -1,0 +1,190 @@
+---
+id: '1789001599132'
+alias: Luci Francesco
+description: Illuminazione della camera con movimento, rientro, sonno e sveglia
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.alarm_panel_camera_francesco
+    from: 'off'
+    to: 'on'
+    id: movimento
+  - trigger: state
+    entity_id: person.francesco
+    to: home
+    id: rientro
+  - trigger: state
+    entity_id: person.francesco
+    from: home
+    id: uscita
+  - trigger: state
+    entity_id: input_select.camera_francesco_modalita
+    from: [Automatico, Sonno, Manuale]
+    to: [Sonno, Manuale]
+    id: modalita
+  - trigger: time
+    at:
+      entity_id: sensor.mb_fr_next_alarm
+      offset: "-00:00:30"
+    id: sveglia
+  - trigger: state
+    entity_id: [light.tp_l900_01, switch.tp_p110_01]
+    to: 'off'
+    id: luce_spenta
+  - trigger: time_pattern
+    minutes: "/1"
+    id: controllo_inattivita
+actions:
+  - variables:
+      lampade:
+        - entity: light.tp_l900_01
+          gestione: input_boolean.camera_francesco_led_automatico
+        - entity: switch.tp_p110_01
+          gestione: input_boolean.camera_francesco_luce_automatica
+      evento: "{{ trigger.id | default('') }}"
+      modalita: "{{ states('input_select.camera_francesco_modalita') }}"
+      a_casa: "{{ is_state('person.francesco', 'home') }}"
+      # Use the same solar elevation threshold as the entrance.
+      buio: "{{ state_attr('sun.sun', 'elevation') | float(90) < 3 }}"
+      fascia_riposo: "{{ now().hour >= 23 or now().hour < 7 }}"
+      notte: "{{ fascia_riposo and not is_state('timer.camera_francesco_risveglio', 'active') }}"
+      # Ignore recovery from unknown and brief location changes. Named
+      # zones count as away, but the prior state must have been stable.
+      rientro_confermato: >-
+        {{ evento == 'rientro' and modalita == 'Automatico' and a_casa and notte
+           and trigger.from_state is not none
+           and trigger.from_state.state not in ['home', 'unknown', 'unavailable']
+           and (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds() >= 1200 }}
+  - if: "{{ rientro_confermato }}"
+    then:
+      - action: timer.start
+        target:
+          entity_id: timer.camera_francesco_rientro
+  - choose:
+      - conditions: "{{ evento == 'modalita' }}"
+        sequence:
+          - action: timer.cancel
+            target:
+              entity_id: [timer.camera_francesco_rientro, timer.camera_francesco_risveglio]
+          - repeat:
+              for_each: "{{ lampade }}"
+              sequence:
+                - action: input_boolean.turn_off
+                  target:
+                    entity_id: "{{ repeat.item.gestione }}"
+                - if: >-
+                    {{ trigger.to_state.state == 'Sonno'
+                       and is_state('input_select.camera_francesco_modalita', 'Sonno')
+                       and is_state(repeat.item.entity, 'on') }}
+                  then:
+                    - action: homeassistant.turn_off
+                      target:
+                        entity_id: "{{ repeat.item.entity }}"
+                      continue_on_error: true
+
+      - conditions: "{{ evento == 'uscita' }}"
+        sequence:
+          - action: timer.cancel
+            target:
+              entity_id: timer.camera_francesco_rientro
+
+      - conditions: "{{ evento == 'luce_spenta' }}"
+        sequence:
+          - repeat:
+              for_each: "{{ lampade }}"
+              sequence:
+                - condition: template
+                  value_template: "{{ repeat.item.entity == trigger.entity_id }}"
+                - action: input_boolean.turn_off
+                  target:
+                    entity_id: "{{ repeat.item.gestione }}"
+
+      - conditions: "{{ evento == 'controllo_inattivita' and modalita == 'Automatico' }}"
+        sequence:
+          # Poll the current vacancy so time spent clear survives an
+          # automation reload and an unavailable PIR never counts as clear.
+          - condition: template
+            value_template: >-
+              {% set pir = states.binary_sensor.alarm_panel_camera_francesco %}
+              {{ pir is not none and pir.state == 'off'
+                 and (now() - pir.last_changed).total_seconds() >= 600 }}
+          - repeat:
+              for_each: "{{ lampade }}"
+              sequence:
+                - condition: template
+                  value_template: >-
+                    {{ is_state('input_select.camera_francesco_modalita', 'Automatico')
+                       and is_state('binary_sensor.alarm_panel_camera_francesco', 'off')
+                       and is_state(repeat.item.gestione, 'on') and is_state(repeat.item.entity, 'on')
+                       and (now() - states[repeat.item.entity].last_changed).total_seconds() >= 600 }}
+                - action: homeassistant.turn_off
+                  target:
+                    entity_id: "{{ repeat.item.entity }}"
+                  continue_on_error: true
+
+      - conditions: >-
+          {{ (evento == 'movimento' and modalita == 'Automatico'
+              and (not notte or (a_casa and is_state('timer.camera_francesco_rientro', 'active'))))
+             or (evento == 'sveglia' and modalita in ['Automatico', 'Sonno'] and a_casa)
+             or rientro_confermato }}
+        sequence:
+          - variables:
+              sveglia: "{{ evento == 'sveglia' }}"
+              solo_accento_notturno: "{{ not sveglia and notte }}"
+          # A delayed phone update can follow room motion. Only count a
+          # recent PIR activation that is still active when the phone arrives.
+          - condition: template
+            value_template: >-
+              {% set pir = states.binary_sensor.alarm_panel_camera_francesco %}
+              {{ not rientro_confermato
+                 or (pir is not none and pir.state == 'on'
+                     and 0 <= (now() - pir.last_changed).total_seconds() <= 45) }}
+          - if: "{{ solo_accento_notturno }}"
+            then:
+              - action: timer.cancel
+                target:
+                  entity_id: timer.camera_francesco_rientro
+          - if: "{{ sveglia }}"
+            then:
+              - if: "{{ now().hour < 7 }}"
+                then:
+                  - action: timer.start
+                    target:
+                      entity_id: timer.camera_francesco_risveglio
+                    data:
+                      duration: "{{ (as_timestamp(today_at('07:00')) - as_timestamp(now())) | round(0, 'ceil') | int }}"
+              - if: "{{ is_state('input_select.camera_francesco_modalita', 'Sonno') }}"
+                then:
+                  - action: input_select.select_option
+                    target:
+                      entity_id: input_select.camera_francesco_modalita
+                    data:
+                      option: Automatico
+          - condition: state
+            entity_id: input_select.camera_francesco_modalita
+            state: Automatico
+          # Keep the current setting of an already-on light. The alarm may
+          # raise the brightness of an accent light the automation owns.
+          - if: >-
+              {{ is_state('light.tp_l900_01', 'off')
+                 or (sveglia and is_state('light.tp_l900_01', 'on')
+                     and is_state('input_boolean.camera_francesco_led_automatico', 'on')) }}
+            then:
+              - action: light.turn_on
+                target:
+                  entity_id: light.tp_l900_01
+                data:
+                  brightness_pct: "{{ 15 if solo_accento_notturno else 35 }}"
+              - action: input_boolean.turn_on
+                target:
+                  entity_id: input_boolean.camera_francesco_led_automatico
+          - if: >-
+              {{ buio and not solo_accento_notturno and is_state('switch.tp_p110_01', 'off')
+                 and is_state('input_select.camera_francesco_modalita', 'Automatico') }}
+            then:
+              - action: switch.turn_on
+                target:
+                  entity_id: switch.tp_p110_01
+              - action: input_boolean.turn_on
+                target:
+                  entity_id: input_boolean.camera_francesco_luce_automatica
+mode: queued

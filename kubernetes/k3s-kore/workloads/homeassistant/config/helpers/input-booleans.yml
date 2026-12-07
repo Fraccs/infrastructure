@@ -4,3 +4,10 @@ heating_enabled:
   icon: mdi:radiator
   # Stage 1 requires deliberate re-arming after every HA restart or fault.
   initial: false
+
+# These follow the lights across restarts. Only lights claimed by the room
+# automation are eligible for automatic shutoff.
+camera_francesco_led_automatico:
+  name: LED camera Francesco gestito
+camera_francesco_luce_automatica:
+  name: Luce principale camera Francesco gestita
