@@ -1,5 +1,25 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      "matchManagers": ["kubernetes"],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["docker.io/bbilly1/tubearchivist"],
+      "sourceUrl": "https://github.com/tubearchivist/tubearchivist"
+    },
+    {
+      "matchManagers": ["kubernetes"],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["docker.io/rhasspy/wyoming-piper"],
+      "sourceUrl": "https://github.com/OHF-Voice/wyoming-piper"
+    },
+    {
+      "matchManagers": ["kubernetes"],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["docker.io/rhasspy/wyoming-whisper"],
+      "sourceUrl": "https://github.com/OHF-Voice/wyoming-faster-whisper"
+    }
+  ],
   "customManagers": [
     {
       "customType": "regex",

@@ -18,6 +18,16 @@ spec:
           containers:
             - name: renovate-bot
               image: docker.io/renovate/renovate:44.264.1@sha256:35777dd4aa87beee05ba64c7728a2c5e3c70687fdb654909710bac93c697efd1
+              command: ["/bin/bash", "-c"]
+              args:
+                - |
+                  # Trim whitespace from the sealed GitHub token before Renovate builds the HTTP header.
+                  if [[ -v RENOVATE_GITHUB_COM_TOKEN ]]; then
+                    shopt -s extglob
+                    RENOVATE_GITHUB_COM_TOKEN=${RENOVATE_GITHUB_COM_TOKEN##+([[:space:]])}
+                    RENOVATE_GITHUB_COM_TOKEN=${RENOVATE_GITHUB_COM_TOKEN%%+([[:space:]])}
+                  fi
+                  exec /usr/local/sbin/renovate-entrypoint.sh renovate
               envFrom:
                 - configMapRef:
                     name: renovate-env
