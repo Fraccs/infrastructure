@@ -27,10 +27,25 @@ persistence:
   accessModes:
     - ReadWriteMany
 
+signing:
+  enabled: true
+  existingSecret: gitea-commit-signing
+  gpgHome: /run/gitea-signing/gnupg
+
+extraVolumes:
+  - name: signing-work
+    emptyDir:
+      medium: Memory
+
+# Chart 12.7.0 reads this mount list in its configure-gpg init container.
+extraVolumeMounts:
+  - name: signing-work
+    mountPath: /run/gitea-signing
+
 gitea:
   # External ConfigMaps are not included in the chart's configuration checksum.
   podAnnotations:
-    gitops.fraccs.com/config-revision: actions-v1
+    gitops.fraccs.com/config-revision: signing-v1
   admin:
     existingSecret: gitea-admin
   metrics:

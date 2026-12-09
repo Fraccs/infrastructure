@@ -8,6 +8,12 @@ data:
   actions: |
     ENABLED=true
     DEFAULT_ACTIONS_URL=github
+  repository.signing: |
+    SIGNING_FORMAT=openpgp
+    SIGNING_KEY=16D29455F0418D38D2FAB4D3C34096901B3D9DCF
+    SIGNING_NAME=Gitea
+    SIGNING_EMAIL=signing@gitea.fraccs.com
+    INITIAL_COMMIT=always
   server: |
     DOMAIN=gitea.fraccs.com
     ROOT_URL=https://gitea.fraccs.com

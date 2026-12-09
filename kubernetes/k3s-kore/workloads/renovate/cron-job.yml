@@ -27,7 +27,16 @@ spec:
                     RENOVATE_GITHUB_COM_TOKEN=${RENOVATE_GITHUB_COM_TOKEN##+([[:space:]])}
                     RENOVATE_GITHUB_COM_TOKEN=${RENOVATE_GITHUB_COM_TOKEN%%+([[:space:]])}
                   fi
+                  TMPDIR=$(mktemp -d /run/renovate-signing/tmp.XXXXXX) || exit 1
+                  export TMPDIR
+                  mkdir -m 700 /run/renovate-signing/gnupg || exit 1
                   exec /usr/local/sbin/renovate-entrypoint.sh renovate
+              env:
+                - name: RENOVATE_GIT_PRIVATE_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: renovate-commit-signing
+                      key: RENOVATE_GIT_PRIVATE_KEY
               envFrom:
                 - configMapRef:
                     name: renovate-env
@@ -38,9 +47,14 @@ spec:
                   mountPath: /opt/renovate/
                 - name: work-volume
                   mountPath: /tmp/renovate/
+                - name: signing-work
+                  mountPath: /run/renovate-signing
           volumes:
             - name: config-volume
               configMap:
                 name: renovate-config
             - name: work-volume
               emptyDir: {}
+            - name: signing-work
+              emptyDir:
+                medium: Memory
