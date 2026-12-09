@@ -38,7 +38,7 @@ spec:
       ref: values
     - repoURL: https://helm.elastic.co
       chart: eck-operator
-      targetRevision: 3.5.0
+      targetRevision: 3.6.0
       helm:
         valueFiles:
           - $values/kubernetes/k3s-kore/workloads/eck-operator/values.yml
