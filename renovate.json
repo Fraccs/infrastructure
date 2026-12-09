@@ -1,3 +1,14 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json"
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["kubernetes/k3s-kore/workloads/metallb/kustomization.yml"],
+      "matchStrings": [
+        "https://raw\\.githubusercontent\\.com/metallb/metallb/(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)/config/manifests/metallb-native\\.yaml"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "metallb/metallb"
+    }
+  ]
 }

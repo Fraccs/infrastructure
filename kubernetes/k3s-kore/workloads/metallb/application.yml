@@ -35,7 +35,9 @@ spec:
       jsonPointers:
         - /spec/conversion/webhook/clientConfig/caBundle
   syncPolicy:
-    # Sync manually after retiring the legacy K3s manifest on every server.
+    automated:
+      prune: false
+      selfHeal: true
     syncOptions:
       - ServerSideApply=true
       - ClientSideApplyMigration=false

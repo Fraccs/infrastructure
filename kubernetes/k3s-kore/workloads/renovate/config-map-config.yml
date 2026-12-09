@@ -16,6 +16,7 @@ data:
       ],
       "enabledManagers": [
         "argocd",
+        "custom.regex",
         "kubernetes"
       ],
       "argocd": {
