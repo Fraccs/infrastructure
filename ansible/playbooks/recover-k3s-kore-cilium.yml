@@ -1,0 +1,57 @@
+---
+- name: Bootstrap or recover Cilium through a direct Kore API endpoint
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  vars:
+    kore_cilium_node: "{{ hostvars[kore_cilium_server] }}"
+    kore_cilium_api: "https://{{ kore_cilium_node.kore_k3s_node_ip }}:6443"
+    kore_cilium_dir: "{{ playbook_dir }}/../../kubernetes/k3s-kore/workloads/cilium"
+    kore_cilium_app: "{{ lookup('ansible.builtin.file', kore_cilium_dir + '/application.yml') | from_yaml }}"
+    kore_cilium_chart: "{{ kore_cilium_app.spec.sources | selectattr('chart', 'defined') | first }}"
+  tasks:
+    - name: Require one direct API endpoint and a kubeconfig on the Ansible controller
+      ansible.builtin.assert:
+        that:
+          - kore_cilium_server | default('') in groups['k3s_kore']
+          - kore_cilium_kubeconfig | default('') | length > 0
+        fail_msg: Set kore_cilium_server to a Kore inventory hostname and set kore_cilium_kubeconfig.
+
+    - name: Check the direct Kubernetes API
+      ansible.builtin.command:
+        argv:
+          - kubectl
+          - "--kubeconfig={{ kore_cilium_kubeconfig }}"
+          - "--server={{ kore_cilium_api }}"
+          - --request-timeout=10s
+          - get
+          - --raw=/readyz
+      changed_when: false
+      check_mode: false
+
+    - name: Render the same Cilium chart that Argo CD uses
+      ansible.builtin.command:
+        argv:
+          - helm
+          - template
+          - "{{ kore_cilium_app.metadata.name }}"
+          - "{{ kore_cilium_chart.chart }}"
+          - "--repo={{ kore_cilium_chart.repoURL }}"
+          - "--version={{ kore_cilium_chart.targetRevision }}"
+          - "--namespace={{ kore_cilium_app.spec.destination.namespace }}"
+          - "--values={{ kore_cilium_dir }}/values.yml"
+          - --include-crds
+      register: kore_cilium_manifests
+      changed_when: false
+      check_mode: false
+
+    - name: Apply the Cilium objects through the direct API
+      ansible.builtin.command:
+        argv: >-
+          {{ ['kubectl', '--kubeconfig=' + kore_cilium_kubeconfig, '--server=' + kore_cilium_api,
+              'apply', '--server-side', '--force-conflicts', '--field-manager=argocd-controller',
+              '-f', '-'] + (['--dry-run=server'] if ansible_check_mode else []) }}
+        stdin: "{{ kore_cilium_manifests.stdout }}"
+      changed_when: not ansible_check_mode
+      check_mode: false

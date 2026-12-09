@@ -16,6 +16,11 @@ hubble:
     clusterDomain: k3s-kore.it-mi-vt.infra.fraccs.com
   relay:
     enabled: true
+    rollOutPods: true
+  tls:
+    auto:
+      # Reuses cilium-ca and renews the Hubble leaf certificates in-cluster.
+      method: cronJob
   ui:
     enabled: true
 ipam:
@@ -30,6 +35,5 @@ operator:
 rollOutCiliumPods: true
 routingMode: native
 updateStrategy:
-  type: RollingUpdate
   rollingUpdate:
     maxUnavailable: 1

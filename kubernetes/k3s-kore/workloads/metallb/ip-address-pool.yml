@@ -1,0 +1,13 @@
+---
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: first-pool
+  namespace: metallb-system
+  annotations:
+    argocd.argoproj.io/sync-wave: '1'
+spec:
+  addresses:
+    - 10.200.1.10/32
+  autoAssign: true
+  avoidBuggyIPs: false

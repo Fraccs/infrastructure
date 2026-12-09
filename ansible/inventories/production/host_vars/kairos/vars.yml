@@ -1,3 +1,4 @@
 ---
 infra_node_name: kairos
+kore_k3s_node_ip: 10.200.1.1
 maintenance_node_name: kairos

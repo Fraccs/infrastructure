@@ -1,8 +1,12 @@
 ---
 infra_cluster: k3s-kore
+ansible_host: "{{ inventory_hostname }}.k3s-kore.it-mi-vt.infra.fraccs.com"
 # Existing SSH account supplied by the operator; authentication stays local.
 ansible_user: admin
 infra_cluster_location: it-mi-vt
+kore_k3s_manifests_dir: /var/lib/rancher/k3s/server/manifests
+kore_kube_vip_address: 10.200.1.11
+kore_kube_vip_version: v1.0.4
 maintenance_kind: k3s
 maintenance_group: k3s_kore
 maintenance_expected_count: 3

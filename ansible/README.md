@@ -40,3 +40,7 @@ ansible-playbook <path_to_playbook>
 ```sh
 ansible-vault edit <path_to_vault>
 ```
+
+### Kore cluster components
+
+[Kore component ownership and handoff](../kubernetes/k3s-kore/management/core-components.md) covers kube-vip provisioning, the MetalLB cutover to Argo CD, and direct API recovery for Cilium.

@@ -1,0 +1,28 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cilium
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  project: default
+  sources:
+    - repoURL: http://gitea-http.gitea.svc.k3s-kore.it-mi-vt.infra.fraccs.com:3000/fraccs/infrastructure.git
+      targetRevision: HEAD
+      ref: values
+    - repoURL: https://helm.cilium.io/
+      chart: cilium
+      targetRevision: '1.19.1'
+      helm:
+        valueFiles:
+          - $values/kubernetes/k3s-kore/workloads/cilium/values.yml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    syncOptions:
+      - ServerSideApply=true
+      - ClientSideApplyMigration=false
+      - FailOnSharedResource=true

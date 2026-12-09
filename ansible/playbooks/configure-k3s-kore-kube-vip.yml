@@ -1,0 +1,95 @@
+---
+- name: Verify the Kore control plane before configuring the VIP
+  hosts: k3s_kore
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Require all Kore servers to receive the same manifests
+      ansible.builtin.assert:
+        that: ansible_play_hosts_all | sort == groups['k3s_kore'] | sort
+      run_once: true
+
+    - name: Check each server's local K3s API and datastore
+      ansible.builtin.command:
+        argv: [/usr/local/bin/k3s, kubectl, --request-timeout=10s, get, --raw=/readyz]
+      changed_when: false
+      check_mode: false
+
+- name: Configure the API VIP certificate on one Kore server at a time
+  hosts: k3s_kore
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  serial: 1
+  tasks:
+    - name: Ensure the K3s configuration directory exists
+      ansible.builtin.file:
+        path: /etc/rancher/k3s/config.yaml.d
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      register: kore_vip_config_dir
+
+    - name: Include the API VIP alongside the existing TLS names
+      ansible.builtin.copy:
+        dest: /etc/rancher/k3s/config.yaml.d/90-kore-api-vip.yaml
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          ---
+          tls-san+:
+            - {{ kore_kube_vip_address | to_json }}
+      when: not ansible_check_mode or not kore_vip_config_dir.changed
+
+    - name: Check whether the local API already serves the VIP certificate
+      ansible.builtin.command:
+        argv:
+          - /usr/local/bin/k3s
+          - kubectl
+          - "--tls-server-name={{ kore_kube_vip_address }}"
+          - --request-timeout=10s
+          - get
+          - --raw=/readyz
+      register: kore_vip_tls
+      changed_when: false
+      failed_when: kore_vip_tls.rc != 0 and 'x509:' not in kore_vip_tls.stderr
+      when: not ansible_check_mode
+
+    - name: Restart K3s if the API certificate is missing the VIP
+      ansible.builtin.systemd_service:
+        name: k3s
+        state: restarted
+      when: not ansible_check_mode and kore_vip_tls.rc != 0
+
+    - name: Wait for the local API to serve the VIP certificate
+      ansible.builtin.command:
+        argv:
+          - /usr/local/bin/k3s
+          - kubectl
+          - "--tls-server-name={{ kore_kube_vip_address }}"
+          - --request-timeout=5s
+          - get
+          - --raw=/readyz
+      register: kore_vip_tls_ready
+      changed_when: false
+      until: kore_vip_tls_ready.rc == 0
+      retries: 36
+      delay: 5
+      when: not ansible_check_mode
+
+    - name: Wait for all nodes to be Ready before continuing
+      ansible.builtin.command:
+        argv: [/usr/local/bin/k3s, kubectl, wait, --for=condition=Ready, --timeout=180s, nodes, --all]
+      changed_when: false
+      when: not ansible_check_mode
+
+- name: Manage the Kore API VIP through K3s server manifests
+  hosts: k3s_kore
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  roles:
+    - kore_kube_vip

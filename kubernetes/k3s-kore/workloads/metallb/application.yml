@@ -1,0 +1,43 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: metallb
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  project: default
+  source:
+    repoURL: http://gitea-http.gitea.svc.k3s-kore.it-mi-vt.infra.fraccs.com:3000/fraccs/infrastructure.git
+    targetRevision: HEAD
+    path: kubernetes/k3s-kore/workloads/metallb
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: metallb-system
+  ignoreDifferences:
+    # MetalLB rotates the serving certificate and injects its CA.
+    - group: ""
+      kind: Secret
+      name: metallb-webhook-cert
+      namespace: metallb-system
+      jsonPointers:
+        - /data
+        - /type
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+      name: metallb-webhook-configuration
+      jqPathExpressions:
+        - .webhooks[].clientConfig.caBundle
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+      name: bgppeers.metallb.io
+      jsonPointers:
+        - /spec/conversion/webhook/clientConfig/caBundle
+  syncPolicy:
+    # Sync manually after retiring the legacy K3s manifest on every server.
+    syncOptions:
+      - ServerSideApply=true
+      - ClientSideApplyMigration=false
+      - RespectIgnoreDifferences=true
+      - FailOnSharedResource=true

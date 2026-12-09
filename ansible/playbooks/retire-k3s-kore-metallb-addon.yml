@@ -1,0 +1,65 @@
+---
+- name: Retire the Kore MetalLB manifest before the first Argo CD sync
+  hosts: k3s_kore
+  become: true
+  gather_facts: false
+  strategy: linear
+  any_errors_fatal: true
+  vars:
+    kore_metallb_manifest: "{{ kore_k3s_manifests_dir }}/metallb-crds.yaml"
+    kore_metallb_backup_dir: /var/lib/rancher/k3s/server/retired-manifests
+    kore_metallb_backup: "{{ kore_metallb_backup_dir }}/metallb-crds.yaml"
+  tasks:
+    - name: Require all Kore servers to participate in the cutover
+      ansible.builtin.assert:
+        that: ansible_play_hosts_all | sort == groups['k3s_kore'] | sort
+      run_once: true
+
+    - name: Verify the K3s server manifests directory exists
+      ansible.builtin.stat:
+        path: "{{ kore_k3s_manifests_dir }}"
+      register: kore_metallb_manifest_dir
+
+    - name: Check the current manifest
+      ansible.builtin.stat:
+        path: "{{ kore_metallb_manifest }}"
+      register: kore_metallb_active
+
+    - name: Check the previous backup
+      ansible.builtin.stat:
+        path: "{{ kore_metallb_backup }}"
+      register: kore_metallb_archived
+
+    - name: Verify each K3s server can retire its manifest without replacing a backup
+      ansible.builtin.assert:
+        that:
+          - kore_metallb_manifest_dir.stat.isdir | default(false)
+          - not kore_metallb_active.stat.exists or (kore_metallb_active.stat.isreg | default(false))
+          - not (kore_metallb_active.stat.exists and kore_metallb_archived.stat.exists)
+
+    # K3s leaves the live resources in place when a source file is removed.
+    - name: Create the backup directory outside the K3s manifests tree
+      ansible.builtin.file:
+        path: "{{ kore_metallb_backup_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+
+    - name: Have K3s skip the legacy path if an old bootstrap run restores it
+      ansible.builtin.copy:
+        content: ""
+        dest: "{{ kore_metallb_manifest }}.skip"
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Move the legacy manifest out of the K3s manifests tree
+      ansible.builtin.command:
+        argv:
+          - mv
+          - --
+          - "{{ kore_metallb_manifest }}"
+          - "{{ kore_metallb_backup }}"
+        creates: "{{ kore_metallb_backup }}"
+        removes: "{{ kore_metallb_manifest }}"
