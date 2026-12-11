@@ -5,10 +5,30 @@ metadata:
   name: elasticsearch
   namespace: elastic
 spec:
-  version: 9.3.0
+  version: 9.5.5
+  volumeClaimDeletePolicy: DeleteOnScaledownOnly
+  auth:
+    fileRealm:
+      - secretName: elasticsearch-tubearchivist-user
+    roles:
+      - secretName: elasticsearch-tubearchivist-roles
+  http:
+    tls:
+      certificate:
+        secretName: elasticsearch-http-ca
   nodeSets:
-  - name: default
-    count: 1
-    config:
-      node.store.allow_mmap: false
-      path.repo: "/usr/share/elasticsearch/data/snapshot"
+    - name: default
+      count: 1
+      config:
+        node.store.allow_mmap: false
+        path.repo: "/usr/share/elasticsearch/data/snapshot"
+      podTemplate:
+        spec:
+          containers:
+            - name: elasticsearch
+              resources:
+                requests:
+                  cpu: 500m
+                  memory: 2Gi
+                limits:
+                  memory: 2Gi

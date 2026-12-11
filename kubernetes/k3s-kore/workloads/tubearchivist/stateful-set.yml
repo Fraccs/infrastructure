@@ -14,11 +14,69 @@ spec:
       labels:
         app: tubearchivist
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: tubearchivist
-          image: docker.io/bbilly1/tubearchivist:v0.6.0@sha256:0cbc18aa953c72ec7dfdd6f8fa7c2fe89b5d04489857d7baa354fecbd6181e69
+          image: docker.io/bbilly1/tubearchivist:v0.6.1@sha256:f316baf5263588f47f63343e9145c59c59c1b37489249c2c303f5ea8c430a9e6
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: http
+              containerPort: 8000
           envFrom:
             - configMapRef:
                 name: tubearchivist
             - secretRef:
                 name: tubearchivist
+          startupProbe:
+            httpGet:
+              path: /api/health/
+              port: http
+              httpHeaders:
+                - name: Host
+                  value: tubearchivist.fraccs.com
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /api/health/
+              port: http
+              httpHeaders:
+                - name: Host
+                  value: tubearchivist.fraccs.com
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 2Gi
+          volumeMounts:
+            - name: cache
+              mountPath: /cache
+            - name: media
+              mountPath: /youtube
+            - name: elasticsearch-ca
+              mountPath: /etc/elasticsearch-ca
+              readOnly: true
+      volumes:
+        - name: cache
+          persistentVolumeClaim:
+            claimName: tubearchivist-cache
+        - name: media
+          persistentVolumeClaim:
+            claimName: tubearchivist-media
+        - name: elasticsearch-ca
+          configMap:
+            name: tubearchivist-elasticsearch-ca

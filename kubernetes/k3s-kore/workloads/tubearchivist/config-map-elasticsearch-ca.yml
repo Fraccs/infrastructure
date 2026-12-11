@@ -1,0 +1,33 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tubearchivist-elasticsearch-ca
+  namespace: tubearchivist
+data:
+  ca.crt: |
+    -----BEGIN CERTIFICATE-----
+    MIIEHTCCAoWgAwIBAgIUZceGTYRCxwaS55gZMzrYgIUIvIQwDQYJKoZIhvcNAQEL
+    BQAwJTEjMCEGA1UEAwwaS29yZSBFbGFzdGljc2VhcmNoIEhUVFAgQ0EwHhcNMjYx
+    MjExMDQwMTA3WhcNMzYxMjA4MDQwMTA3WjAlMSMwIQYDVQQDDBpLb3JlIEVsYXN0
+    aWNzZWFyY2ggSFRUUCBDQTCCAaIwDQYJKoZIhvcNAQEBBQADggGPADCCAYoCggGB
+    AKOFmwybB6/xnCPj9ajbZx+l9RrMWPMe43I8LaX6Nt8E/4HyHNhHkePbqc7GFEMr
+    aFjFPtv9S/NNgoiB7VRsrm1chRTc7jxtNhDiylSCBpkeeZi2dCEiyptylWEyeO76
+    iFXlKXMpZhOFAcZTNYxijjZjh8SMDrCGs1TKX8kOc7kh0B3FbHZWdXhq8Hfc/EAR
+    P/SSbXu8htF8XAxGX3lbRs/kb0Vudt885V7d3LAiT+OrQYbM8hkQLJBFK7cVBkZx
+    d1C/nvGWznMb7rJnYe7k3+ff4jHuRrRelAV1yLq7makJrS08ofB22bigOjeIVEzr
+    8QLtF+TAl+lgv0FoTn+ts6VkBETmWxl0upaTeUOYMwtbuB9G0o2TQDDVas/u33hk
+    izrQtm8OWHN/mZZKhtsZOFhv198Y2ixSE/xQnvlJQwgMUmoCKY34yC5fm2cVaalO
+    sNLAc1lv8UWVT1jb1x6VrvM5I6acNEu3oxsSQqFOPJrIA4COwYgPahbdFFO0x5Ga
+    XQIDAQABo0UwQzAdBgNVHQ4EFgQUtJbfKZeWqfX+ueGTOY8Lo6hNHsMwEgYDVR0T
+    AQH/BAgwBgEB/wIBADAOBgNVHQ8BAf8EBAMCAQYwDQYJKoZIhvcNAQELBQADggGB
+    ADkgy+04B8pgV89tFVN+kAKDtDbGmP4xj7KrjyHFisNsTIqynH0UM8HurMstJkm2
+    TXTTxhhgSg8gWXV848L3O9RFBwWNppN5KWKFIHZosCkTrXi8M+X4BuKXXWieWkNk
+    PyNMpXbEne00S5lhGS1ols4reyR1ia87p9CsxBMIAO7qoOW1xXrgaORtRBp3llrU
+    PYEpuea2fMHA8hWtVIL9bhiyxPho4VTFPolNG01GXy/ajBRuMGe/O+CfzGzaCrxS
+    vEX2q6q53WNoegOQsoMiCvkQUIOSWjBr/Gfzely445l651RhcmbGhHb6YTZLmAil
+    FXmXdH49PqypvMB/erG92rsyuhK7VAgoriqArp/v3HGEDHF4AZ+ccI8AObfM4tCl
+    1w+z/Gv4ohzRuRyme0P4lR2Ur36Hs963tu6t8spss2dfOLFrSQke8GiCJpNK2E5o
+    JdX5x3IADPO8d9vW9ObQdXhyWutuc6AgwqaTYnuaAodQ5ZM72Go9wKF3aHJ9byim
+    cQ==
+    -----END CERTIFICATE-----

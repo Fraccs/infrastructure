@@ -5,9 +5,9 @@ metadata:
   name: tubearchivist
   namespace: tubearchivist
 data:
-  ELASTIC_USER: "elastic"
-  ES_DISABLE_VERIFY_SSL: "true"
-  ES_URL: "https://elasticsearch-es-internal-http.elastic.svc.k3s-kore.it-mi-vt.infra.fraccs.com:9200"
+  ELASTIC_USER: "tubearchivist"
+  ES_URL: "https://elasticsearch-es-http.elastic.svc:9200"
+  REQUESTS_CA_BUNDLE: "/etc/elasticsearch-ca/ca.crt"
   TA_HOST: "https://tubearchivist.fraccs.com"
   TA_USERNAME: "fraccs"
   TZ: "Europe/Rome"
