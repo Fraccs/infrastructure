@@ -1,0 +1,30 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: default
+  namespace: argocd
+  annotations:
+    # Apply the chart's public key ConfigMap in the preceding sync wave.
+    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  sourceRepos:
+    - '*'
+  destinations:
+    - server: '*'
+      namespace: '*'
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
+  sourceIntegrity:
+    git:
+      policies:
+        - repos:
+            - url: http://gitea-http.gitea.svc.k3s-kore.it-mi-vt.infra.fraccs.com:3000/fraccs/infrastructure.git
+          gpg:
+            mode: strict
+            keys:
+              - "1CD8737792D5FFC2" # Admin
+              - "C34096901B3D9DCF" # Gitea
+              - "B22EC2834821519A" # Renovate

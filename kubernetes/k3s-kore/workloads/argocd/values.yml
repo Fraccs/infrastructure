@@ -48,6 +48,67 @@ configs:
     createSecret: true
     annotations:
       argocd.argoproj.io/sync-options: Prune=false,Delete=false
+  gpg:
+    keys:
+      "1CD8737792D5FFC2": |
+        -----BEGIN PGP PUBLIC KEY BLOCK-----
+
+        mDMEav1jrBYJKwYBBAHaRw8BAQdAiL3c87HP8FfUEwpRowH8YWVmL8KOdpkVwnRI
+        Awz/leO0GEFkbWluIDxhZG1pbkBmcmFjY3MuY29tPoiWBBMWCgA+FiEErkObGGD+
+        nOIFF0SBHNhzd5LV/8IFAmr9Y6wCGwEFCQWjmoAFCwkIBwIGFQoJCAsCBBYCAwEC
+        HgECF4AACgkQHNhzd5LV/8JnqAD+Of0dcCvPFSnHJXfzgl9y2HCXimnVQq+DRouo
+        FW7c9rcA/iW6pGjgPjMAXTA/SOLIlFvWgXa/esFd3TBn3skIk90EuDMEav1vERYJ
+        KwYBBAHaRw8BAQdA29Jo7JNUGkVvw4m3YXH9tZKxTttP7IOxsz7vIOriu0uI9QQY
+        FgoAJhYhBK5Dmxhg/pziBRdEgRzYc3eS1f/CBQJq/W8RAhsCBQkB4TOAAIEJEBzY
+        c3eS1f/CdiAEGRYKAB0WIQSTXwppgRtW2857z0cEVRQMMOmYvgUCav1vEQAKCRAE
+        VRQMMOmYvlCoAQDvhYns7xaXVAfOLeASRKIeLSc/WMvrlgdVBUFCj4uiLAEA65tw
+        kGNRsiaeng//ykWKfO7YwjjDJ0e0I7v/agIZhgrFJAD/ery0hyO7bpl5bQYbr5jC
+        wz7Qj7aTTFmNa/2/WGm5G5EBALtpH05c2fMXTf5/BlOvqCUFPfyYm7iiaPWrN+yX
+        VngM
+        =wygx
+        -----END PGP PUBLIC KEY BLOCK-----
+      "C34096901B3D9DCF": |
+        -----BEGIN PGP PUBLIC KEY BLOCK-----
+
+        mDMEaxkq2hYJKwYBBAHaRw8BAQdAb2IPe4/jkcF/mutu6tjrhvaQ+2pz0+gF/gKP
+        MtDbWZa0IEdpdGVhIDxzaWduaW5nQGdpdGVhLmZyYWNjcy5jb20+iNkEExYKAIsF
+        gmsZKtoFiQHhM4ADCwkHCRDDQJaQGz2dz0UUAAAAAAAcACBzYWx0QG5vdGF0aW9u
+        cy5vcGVucGdwanMub3JnlA6Q1XXZPgLN9D1Tlg4ME72fOt7l7+4zhjxbuR8jvAkF
+        FQoIDgwEFgACAQIZAQKbAwIeARYhBBbSlFXwQY040vq008NAlpAbPZ3PAAAoKQEA
+        s4wfQ2K863V+eWbV0GeMDfM17rI6NRX3jLglRlKR4BkA/0EAdJI0Q5CYPvms1xve
+        q6llEBSWnMa0ykWdoB0VC90NuDMEaxkq2hYJKwYBBAHaRw8BAQdANMPs9dmRVtW7
+        IuInNfmvsleVWoog1rlWOxeIIGhHwdGJAYEEGBYKATMFgmsZKtoFiQHhM4AJEMNA
+        lpAbPZ3PRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5vcmdALp0i
+        0gXIJm8GTZLs7JrUgzHnCD+y529msSBfQ2C5QgKbArygBBkWCgBtBYJrGSraCRAR
+        Fig21enWfUUUAAAAAAAcACBzYWx0QG5vdGF0aW9ucy5vcGVucGdwanMub3Jnq3Ka
+        r+//0oa/p0DmhRgcEJ+b3USl/xkDR+9PLmDsrW0WIQRuBMcv2MD6fl8mC/URFig2
+        1enWfQAAN40A/1+lqoXF+J3AT7+qJMwzWCi9v6RO5yFGZ8wqucJo1Y1ZAQDPDzRZ
+        nEkB6lXpcykXAvtMzVwhu/n57pRZ7Li6lWy2DxYhBBbSlFXwQY040vq008NAlpAb
+        PZ3PAABWggD+PvueAVTQ026RLyznY361ORM9zJ0o0USfoXwOJeCthMwBAK2mbkj5
+        oxiisihdUpej7R4NzAHN/4MXAD3bopKHpsQP
+        =/d5Q
+        -----END PGP PUBLIC KEY BLOCK-----
+      "B22EC2834821519A": |
+        -----BEGIN PGP PUBLIC KEY BLOCK-----
+
+        mDMEaxkSVBYJKwYBBAHaRw8BAQdAGaJelH5RBue3C6HkF0cwrl1rTRED3C5ztRIW
+        BzefRO+0JVJlbm92YXRlIEJvdCA8cmVub3ZhdGVib3RAZnJhY2NzLmNvbT6I2QQT
+        FgoAiwWCaxkSVAWJAeEzgAMLCQcJELIuwoNIIVGaRRQAAAAAABwAIHNhbHRAbm90
+        YXRpb25zLm9wZW5wZ3Bqcy5vcmdzt2hoAlUA9yweKDzulSB8Am5MzXbFQiA3bneV
+        ldGrOAUVCggODAQWAAIBAhkBApsDAh4BFiEEq/PPMocCsBSLmZoXsi7Cg0ghUZoA
+        AIZLAQCgzU9Dio444mUgXPh8s24uiTJBaJpz5GDP8MzL5GCT4AEA7Kuo3JZJ28LE
+        kRi7D/NA7nYe5BhqE3C4frycXk+z9AC4MwRrGRJUFgkrBgEEAdpHDwEBB0AvtOi1
+        VvqYmt3wdwbjPNimhG8HgBmSDrFDqSj9UrLHrIkBgQQYFgoBMwWCaxkSVAWJAeEz
+        gAkQsi7Cg0ghUZpFFAAAAAAAHAAgc2FsdEBub3RhdGlvbnMub3BlbnBncGpzLm9y
+        Z1NsAqIDReHej7/DzxYXn2t92tCVp/R2H6jkFlW3lABoApsCvKAEGRYKAG0FgmsZ
+        ElQJEDIMHt0wt7dSRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5v
+        cmcIZRmHRj7txLQs/alCgO2DS4fy9CcA7JvwpD/UmIgWjRYhBFxRZslAcI271WKi
+        YjIMHt0wt7dSAADlngD8CCBJtlG97ELOUwUIU8cUVdTW0tlBF2RLxUwyDjtMw5sA
+        +wYSEpXVCcLD5nAUe0oYt3b2GicjJDVsZwNjyFJz/tULFiEEq/PPMocCsBSLmZoX
+        si7Cg0ghUZoAALbeAQDO9kVR33qWIi/e23G2eDS8lc8QrvsBA5086ixf+VKaSQEA
+        iCCv//0Xi23WAp4BMT9hH6srbUQlfQvnFP6B1F+Kxgg=
+        =p1tw
+        -----END PGP PUBLIC KEY BLOCK-----
   params:
     server.insecure: true
 
