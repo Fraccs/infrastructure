@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: ghostfolio
-        image: docker.io/ghostfolio/ghostfolio:3.104.0@sha256:07aeaa7845344c18bc322ea97c3a98875e81f58e096a4300373100eda33a3eaf
+        image: docker.io/ghostfolio/ghostfolio:3.105.0@sha256:c45fbc17a17ef0ba0fc35235a2947620ad8801d916229fda172b2a1bad6f9dc3
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
