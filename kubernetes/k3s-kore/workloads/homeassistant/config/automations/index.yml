@@ -3,4 +3,5 @@
 - !include luce-ingresso-movimento.yml
 - !include luce-ingresso-spegnimento.yml
 - !include luci-francesco.yml
+- !include orbit-risveglio-movimento.yml
 - !include riscaldamento.yml

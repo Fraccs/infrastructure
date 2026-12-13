@@ -1,0 +1,21 @@
+---
+id: orbit_risveglio_movimento
+alias: Orbit - Risveglio con movimento
+description: Accende lo schermo di Orbit quando il PIR Sala 1 rileva movimento.
+triggers:
+- trigger: state
+  entity_id: binary_sensor.alarm_test_sala_1
+  from: 'off'
+  to: 'on'
+actions:
+- action: notify.mobile_app_orbit
+  data:
+    message: command_screen_on
+    data:
+      ttl: 0
+      priority: high
+# Attende il timeout dello schermo prima di inviare un altro comando.
+- delay:
+    minutes: 2
+mode: single
+max_exceeded: silent

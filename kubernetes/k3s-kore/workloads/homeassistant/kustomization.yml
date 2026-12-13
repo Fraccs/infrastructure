@@ -32,6 +32,7 @@ configMapGenerator:
       - luce-ingresso-movimento.yml=config/automations/luce-ingresso-movimento.yml
       - luce-ingresso-spegnimento.yml=config/automations/luce-ingresso-spegnimento.yml
       - luci-francesco.yml=config/automations/luci-francesco.yml
+      - orbit-risveglio-movimento.yml=config/automations/orbit-risveglio-movimento.yml
   - name: homeassistant-dashboards
     namespace: homeassistant
     files:
