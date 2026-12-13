@@ -9,7 +9,7 @@ triggers:
   to: 'on'
 actions:
 # Il comando rinnova il timeout di inattività di Android anche a schermo acceso.
-- action: notify.mobile_app_orbit
+- action: notify.mobile_app_switch
   data:
     message: command_screen_on
     data:
