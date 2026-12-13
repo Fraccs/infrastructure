@@ -2,8 +2,11 @@
 heating_enabled:
   name: Riscaldamento automatico (20 °C)
   icon: mdi:radiator
-  # Stage 1 requires deliberate re-arming after every HA restart or fault.
-  initial: false
+  # With no initial value, Home Assistant restores the last on/off state.
+
+heating_startup_pending:
+  name: Avvio controllo riscaldamento
+  initial: true
 
 # These follow the lights across restarts. Only lights claimed by the room
 # automation are eligible for automatic shutoff.

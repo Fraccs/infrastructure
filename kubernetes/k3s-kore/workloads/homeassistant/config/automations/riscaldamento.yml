@@ -28,6 +28,7 @@ actions:
       min_on_s: 300
       min_off_s: 600
       max_sample_age_s: 300
+      startup_grace_s: 300
       sensor_entity: sensor.sala_da_pranzo_satellite_01_temperatura
       relay_entity: switch.cucina_shelly_1_mini_01
   - variables:
@@ -43,18 +44,39 @@ actions:
       relay_age_s: >-
         {%- set s = states[relay_entity] -%}
         {{ (now() - s.last_changed).total_seconds() if s is not none else 0 }}
+      shutting_down: "{{ trigger is defined and trigger.id | default('') == 'shutdown' }}"
+      startup_pending: "{{ not is_state('input_boolean.heating_startup_pending', 'off') }}"
+      startup_grace: >-
+        {%- set startup = states.input_boolean.heating_startup_pending -%}
+        {{ startup is not none and startup.state == 'on'
+           and 0 <= (now() - startup.last_changed).total_seconds() < startup_grace_s }}
+  - variables:
+      input_fault: "{{ not sample_valid or relay_state not in ['on', 'off'] }}"
+      over_temperature: "{{ temperature is not none and temperature >= target_c + 2 }}"
   - choose:
-      # Faults and operator OFF override minimum demand time. Latch OFF so
-      # intermittent sensor recovery cannot repeatedly restart the boiler.
+      # Start control only after a fresh sample and an observed off relay.
       - conditions: >-
-          {{ not is_state('input_boolean.heating_enabled', 'on')
-             or not sample_valid or relay_state not in ['on', 'off']
-             or (temperature is not none and temperature >= target_c + 2)
-             or (trigger is defined and trigger.id | default('') == 'shutdown') }}
+          {{ startup_pending and not shutting_down and not input_fault
+             and not over_temperature and relay_state == 'off' }}
         sequence:
           - action: input_boolean.turn_off
             target:
-              entity_id: input_boolean.heating_enabled
+              entity_id: input_boolean.heating_startup_pending
+      # Shutdown and startup hold the relay off. Runtime faults, a startup
+      # timeout with invalid inputs, and high temperature require manual re-arming.
+      - conditions: >-
+          {{ shutting_down or startup_pending or input_fault or over_temperature
+             or not is_state('input_boolean.heating_enabled', 'on') }}
+        sequence:
+          - if:
+              - condition: template
+                value_template: >-
+                  {{ not shutting_down and is_state('input_boolean.heating_enabled', 'on')
+                     and (over_temperature or (input_fault and not startup_grace)) }}
+            then:
+              - action: input_boolean.turn_off
+                target:
+                  entity_id: input_boolean.heating_enabled
           - condition: template
             value_template: "{{ relay_state != 'off' }}"
           - action: switch.turn_off
