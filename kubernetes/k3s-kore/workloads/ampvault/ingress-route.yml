@@ -1,0 +1,20 @@
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: ampvault
+  namespace: ampvault
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`ampvault.fraccs.com`)
+      kind: Rule
+      services:
+        - name: ampvault
+          kind: Service
+          port: 8080
+          scheme: http
+          passHostHeader: true
+  tls:
+    secretName: ampvault-fraccs-com-certificate

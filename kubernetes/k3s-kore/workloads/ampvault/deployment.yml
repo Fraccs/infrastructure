@@ -1,0 +1,119 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ampvault
+  namespace: ampvault
+  labels:
+    app.kubernetes.io/name: ampvault
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ampvault
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ampvault
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: ampvault
+          image: gitea.fraccs.com/fraccs/ampvault:alpha@sha256:0361d06fd60ec4e2bcefefbce7fbd51c19e66e81b7dc68db4f4b3ed25fe66c7d
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: AMPVAULT_LISTEN
+              value: "0.0.0.0:8080"
+            - name: AMPVAULT_DATA_DIR
+              value: /data/catalog
+            - name: AMPVAULT_BLOB_DIR
+              value: /data/blobs
+            - name: AMPVAULT_DISABLE_REGISTRATION
+              value: "true"
+            - name: AMPVAULT_SECURE_COOKIES
+              value: "true"
+            - name: AMPVAULT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ampvault
+                  key: password
+                  optional: true
+            - name: TONE3000_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: ampvault
+                  key: tone3000-client-id
+                  optional: true
+            - name: TONE3000_CALLBACK
+              valueFrom:
+                secretKeyRef:
+                  name: ampvault
+                  key: tone3000-callback
+                  optional: true
+            - name: TONE3000_ALLOW_LIBRARY_IMPORT
+              valueFrom:
+                secretKeyRef:
+                  name: ampvault
+                  key: tone3000-allow-library-import
+                  optional: true
+            - name: GOMEMLIMIT
+              value: 192MiB
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+              ephemeral-storage: 64Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+              ephemeral-storage: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: library
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: library
+          persistentVolumeClaim:
+            claimName: ampvault-library
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
