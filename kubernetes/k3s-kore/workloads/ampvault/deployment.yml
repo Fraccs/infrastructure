@@ -35,6 +35,9 @@ spec:
           ports:
             - name: http
               containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: ampvault
           env:
             - name: AMPVAULT_LISTEN
               value: "0.0.0.0:8080"
@@ -51,18 +54,6 @@ spec:
                 secretKeyRef:
                   name: ampvault
                   key: password
-                  optional: true
-            - name: TONE3000_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: ampvault
-                  key: tone3000-client-id
-                  optional: true
-            - name: TONE3000_CALLBACK
-              valueFrom:
-                secretKeyRef:
-                  name: ampvault
-                  key: tone3000-callback
                   optional: true
             - name: TONE3000_ALLOW_LIBRARY_IMPORT
               valueFrom:
