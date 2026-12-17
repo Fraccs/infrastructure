@@ -7,3 +7,4 @@ metadata:
 data:
   TONE3000_CLIENT_ID: "t3k_pub_8qoy0-12t__qknkItAcZeyReIeWPkh0P"
   TONE3000_CALLBACK: "https://ampvault.fraccs.com/api/tone3000/callback"
+  TONE3000_ALLOW_LIBRARY_IMPORT: "true"

@@ -55,12 +55,6 @@ spec:
                   name: ampvault
                   key: password
                   optional: true
-            - name: TONE3000_ALLOW_LIBRARY_IMPORT
-              valueFrom:
-                secretKeyRef:
-                  name: ampvault
-                  key: tone3000-allow-library-import
-                  optional: true
             - name: GOMEMLIMIT
               value: 192MiB
           startupProbe:
