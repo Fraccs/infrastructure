@@ -16,7 +16,7 @@ spec:
   template:
     metadata:
       annotations:
-        kubectl.kubernetes.io/restartedAt: "2026-12-17T08:44:57+00:00"
+        kubectl.kubernetes.io/restartedAt: "2026-12-17T09:11:29+00:00"
       labels:
         app.kubernetes.io/name: ampvault
     spec:
@@ -32,8 +32,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: ampvault
-          image: gitea.fraccs.com/fraccs/ampvault:alpha@sha256:f55202fe9a1bd565171efab00c2d1e015f10b3ad845959b6031884f4f1fd48a3
-          imagePullPolicy: IfNotPresent
+          image: gitea.fraccs.com/fraccs/ampvault:alpha
+          imagePullPolicy: Always
           ports:
             - name: http
               containerPort: 8080
