@@ -32,7 +32,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: ampvault
-          image: gitea.fraccs.com/fraccs/ampvault:alpha@sha256:47213763bd98b85c736002375d73fd0c2ce72048bd8ce866b6a10915f48fb972
+          image: gitea.fraccs.com/fraccs/ampvault:alpha@sha256:f55202fe9a1bd565171efab00c2d1e015f10b3ad845959b6031884f4f1fd48a3
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
