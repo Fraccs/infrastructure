@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: cdio
-          image: docker.io/linuxserver/changedetection.io:0.71.3@sha256:17c0ce46f75114873455aaf3987bc22f0a85adf31beb9f312b5478546dc0b806
+          image: docker.io/linuxserver/changedetection.io:0.71.4@sha256:07772eb65b55009232fa2b42f83b8664eeb0c9a929111f8346b67e0857f117c5
           resources:
             requests:
               cpu: 10m
