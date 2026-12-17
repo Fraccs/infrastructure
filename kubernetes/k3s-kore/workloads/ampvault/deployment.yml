@@ -15,6 +15,8 @@ spec:
       app.kubernetes.io/name: ampvault
   template:
     metadata:
+      annotations:
+        kubectl.kubernetes.io/restartedAt: "2026-12-17T08:44:57+00:00"
       labels:
         app.kubernetes.io/name: ampvault
     spec:
