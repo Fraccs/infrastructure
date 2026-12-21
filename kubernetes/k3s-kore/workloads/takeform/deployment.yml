@@ -22,6 +22,16 @@ spec:
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
+      # Keep the writer off kronos after the CSI restart during volume creation.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values:
+                      - kronos
       terminationGracePeriodSeconds: 60
       securityContext:
         runAsNonRoot: true
@@ -89,10 +99,10 @@ spec:
       volumes:
         - name: catalog
           persistentVolumeClaim:
-            claimName: takeform-catalog
+            claimName: takeform-catalog-v2
         - name: recordings
           persistentVolumeClaim:
-            claimName: takeform-recordings
+            claimName: takeform-recordings-v2
         - name: tmp
           emptyDir:
             sizeLimit: 4Gi
