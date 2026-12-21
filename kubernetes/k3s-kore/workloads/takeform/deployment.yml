@@ -1,0 +1,98 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: takeform
+  namespace: takeform
+  labels:
+    app.kubernetes.io/name: takeform
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: takeform
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/restartedAt: "2026-12-21T12:23:47+00:00"
+      labels:
+        app.kubernetes.io/name: takeform
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: takeform
+          image: gitea.fraccs.com/fraccs/takeform:alpha
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8090
+          env:
+            - name: TAKEFORM_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: takeform-auth
+                  key: password
+            - name: GOMEMLIMIT
+              value: 192MiB
+          startupProbe:
+            httpGet:
+              path: /livez
+              port: http
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+              ephemeral-storage: 64Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+              ephemeral-storage: 5Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: catalog
+              mountPath: /catalog
+            - name: recordings
+              mountPath: /recordings
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: catalog
+          persistentVolumeClaim:
+            claimName: takeform-catalog
+        - name: recordings
+          persistentVolumeClaim:
+            claimName: takeform-recordings
+        - name: tmp
+          emptyDir:
+            sizeLimit: 4Gi

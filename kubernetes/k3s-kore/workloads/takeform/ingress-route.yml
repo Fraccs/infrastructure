@@ -1,0 +1,23 @@
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: takeform
+  namespace: takeform
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`takeform.fraccs.com`)
+      kind: Rule
+      # Subsonic clients can include credentials in the query string.
+      observability:
+        accessLogs: false
+      services:
+        - name: takeform
+          kind: Service
+          port: 8090
+          scheme: http
+          passHostHeader: true
+  tls:
+    secretName: takeform-fraccs-com-certificate

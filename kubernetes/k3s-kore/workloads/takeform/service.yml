@@ -1,0 +1,14 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: takeform
+  namespace: takeform
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: takeform
+  ports:
+    - name: http
+      port: 8090
+      targetPort: http
