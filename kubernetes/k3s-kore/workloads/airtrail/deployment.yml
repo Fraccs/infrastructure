@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
         - name: airtrail
-          image: docker.io/johly/airtrail:v3.14.0@sha256:69ef0a421d6a5f99c06d04ea6b66445a5d1261dd533d6efe3bd8bc3e2dfd018f
+          image: docker.io/johly/airtrail:v3.16.0@sha256:f864f8e7d47e2697675cf08196d8792a6a3fdc10a8e2a48fe9d20918766be167
           envFrom:
             - configMapRef:
                 name: airtrail
